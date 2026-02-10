@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import "./App.css";
-import { BrowserRouter as Router, Route, Switch } from "react-router-dom";
+import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
 import Loader from "./components/Loader";
 import Home from "./pages/Home";
 import Sidebar from "components/Sidebar";
@@ -32,10 +32,10 @@ function App() {
 			<Router>
 				<div className="app-content">
 					<Sidebar />
-					<Switch>
-						<Route path="/chat/:id" component={Chat} />
-						<Route component={Home} />
-					</Switch>
+					<Routes>
+						<Route path="/chat/:id" element={<Chat />} />
+						<Route path="/" element={<Home />} />
+					</Routes>
 				</div>
 			</Router>
 		</div>
