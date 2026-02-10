@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import { useParams, useNavigate } from "react-router-dom";
 import "./styles/main.css";
 import EmojiTray from "./components/EmojiTray";
 import ChatInput from "./components/ChatInput";
@@ -10,10 +11,11 @@ import Profile from "./components/Profile";
 import Convo from "./components/Convo";
 import { useUsersContext } from "context/usersContext";
 
-const Chat = ({ match, history }) => {
+const Chat = () => {
+	const { id: userId } = useParams();
+	const navigate = useNavigate();
 	const { users, setUserAsUnread, addNewMessage } = useUsersContext();
 
-	const userId = match.params.id;
 	let user = users.filter((user) => user.id === Number(userId))[0];
 
 	const lastMsgRef = useRef(null);
@@ -24,16 +26,16 @@ const Chat = ({ match, history }) => {
 	const [newMessage, setNewMessage] = useState("");
 
 	useEffect(() => {
-		if (!user) history.push("/");
+		if (!user) navigate("/");
 		else {
 			scrollToLastMsg();
 			setUserAsUnread(user.id);
 		}
-	}, []);
+	}, [user, navigate, setUserAsUnread]);
 
 	useEffect(() => {
 		user && scrollToLastMsg();
-	}, [users]);
+	}, [users, user]);
 
 	const openSidebar = (cb) => {
 		// close any open sidebar first

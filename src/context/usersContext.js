@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useState, useCallback } from "react";
 import contacts from "data/contacts";
 import { useSocketContext } from "./socketContext";
 
@@ -11,7 +11,7 @@ const UsersProvider = ({ children }) => {
 
 	const [users, setUsers] = useState(contacts);
 
-	const _updateUserProp = (userId, prop, value) => {
+	const _updateUserProp = useCallback((userId, prop, value) => {
 		setUsers((users) => {
 			const usersCopy = [...users];
 			let userIndex = users.findIndex((user) => user.id === userId);
@@ -19,19 +19,19 @@ const UsersProvider = ({ children }) => {
 			usersCopy[userIndex] = { ...userObject, [prop]: value };
 			return usersCopy;
 		});
-	};
+	}, []);
 
-	const setUserAsTyping = (data) => {
+	const setUserAsTyping = useCallback((data) => {
 		const { userId } = data;
 		_updateUserProp(userId, "typing", true);
-	};
+	}, [_updateUserProp]);
 
-	const setUserAsNotTyping = (data) => {
+	const setUserAsNotTyping = useCallback((data) => {
 		const { userId } = data;
 		_updateUserProp(userId, "typing", false);
-	};
+	}, [_updateUserProp]);
 
-	const fetchMessageResponse = (data) => {
+	const fetchMessageResponse = useCallback((data) => {
 		setUsers((users) => {
 			const { userId, response } = data;
 
@@ -48,13 +48,18 @@ const UsersProvider = ({ children }) => {
 
 			return usersCopy;
 		});
-	};
+	}, []);
 
 	useEffect(() => {
 		socket.on("fetch_response", fetchMessageResponse);
 		socket.on("start_typing", setUserAsTyping);
 		socket.on("stop_typing", setUserAsNotTyping);
-	}, [socket]);
+		return () => {
+			socket.off("fetch_response", fetchMessageResponse);
+			socket.off("start_typing", setUserAsTyping);
+			socket.off("stop_typing", setUserAsNotTyping);
+		};
+	}, [socket, setUserAsTyping, setUserAsNotTyping, fetchMessageResponse]);
 
 	const setUserAsUnread = (userId) => {
 		_updateUserProp(userId, "unread", 0);
